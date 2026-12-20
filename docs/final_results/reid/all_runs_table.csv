@@ -1,0 +1,14 @@
+run_name,arch,pretrained,loss_mode,random_erasing,seed,params_M,train_time_s,latency_b1_ms,best_epoch,val_rank1,val_mAP,test_rank1,test_rank5,test_mAP
+osnet_scratch_s42,osnet,False,id+triplet,True,42,2.478,721.65,23.08,40,72.49,59.35,56.8,78.03,35.75
+osnet_pretrained_s42,osnet,True,id+triplet,True,42,2.478,694.83,23.08,40,92.43,87.71,87.92,95.67,72.2
+osnet_pretrained_s123,osnet,True,id+triplet,True,123,2.478,695.33,23.08,40,92.74,87.46,88.33,96.67,72.93
+osnet_pretrained_s456,osnet,True,id+triplet,True,456,2.478,695.25,23.08,40,93.66,88.3,88.9,96.59,72.98
+resnet50_pretrained_s42,resnet50,True,id+triplet,True,42,24.741,747.14,10.066,35,88.41,79.15,80.76,92.93,59.77
+resnet50_pretrained_s123,resnet50,True,id+triplet,True,123,24.741,726.49,10.066,40,87.17,79.08,80.67,92.99,60.93
+resnet50_pretrained_s456,resnet50,True,id+triplet,True,456,24.741,726.44,10.066,40,88.72,79.93,80.58,92.93,60.49
+vit_b16_pretrained_s42,vit_b16,True,id+triplet,True,42,86.209,1157.32,8.303,40,95.83,93.73,93.88,98.31,84.95
+vit_b16_pretrained_s123,vit_b16,True,id+triplet,True,123,86.209,1154.08,8.303,40,95.21,93.23,93.76,98.22,84.96
+vit_b16_pretrained_s456,vit_b16,True,id+triplet,True,456,86.209,1144.81,8.303,40,96.29,93.74,93.71,98.25,84.65
+ablation_loss_id_only_s42,osnet,True,id_only,True,42,2.478,717.53,23.08,40,91.96,85.01,88.27,96.14,70.98
+ablation_loss_triplet_only_s42,osnet,True,triplet_only,True,42,2.478,719.49,23.08,40,92.43,87.14,87.02,95.55,71.45
+ablation_aug_no_re_s42,osnet,True,id+triplet,False,42,2.478,688.72,23.08,40,92.58,85.67,85.72,94.6,67.52

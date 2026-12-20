@@ -1,0 +1,139 @@
+{
+  "gpu_name": "NVIDIA L4",
+  "detection_ablation": [
+    {
+      "model": "rfdetr_small_512",
+      "resolution": 512,
+      "params_M": 32.11,
+      "ms_p50": 19.69,
+      "ms_p95": 21.52,
+      "fps_equiv": 50.8,
+      "ap": 0.5644,
+      "best_thr": 0.2,
+      "best_prec": 0.7661,
+      "best_rec": 0.5344,
+      "best_f1": 0.6296
+    },
+    {
+      "model": "rfdetr_small_768",
+      "resolution": 768,
+      "params_M": 32.6,
+      "ms_p50": 22.7,
+      "ms_p95": 23.72,
+      "fps_equiv": 44.1,
+      "ap": 0.6173,
+      "best_thr": 0.2,
+      "best_prec": 0.7947,
+      "best_rec": 0.5722,
+      "best_f1": 0.6654
+    },
+    {
+      "model": "rfdetr_medium_512",
+      "resolution": 576,
+      "params_M": 33.69,
+      "ms_p50": 21.43,
+      "ms_p95": 23.17,
+      "fps_equiv": 46.7,
+      "ap": 0.5812,
+      "best_thr": 0.2,
+      "best_prec": 0.7876,
+      "best_rec": 0.539,
+      "best_f1": 0.64
+    }
+  ],
+  "tracking_counting_ablation": [
+    {
+      "config": "rfdetr_small_512_bytetrack",
+      "detector": "rfdetr_small_512",
+      "tracker": "bytetrack",
+      "HOTA": 36.66,
+      "DetA": 32.06,
+      "AssA": 42.26,
+      "IDF1": 40.86,
+      "MOTA": 31.73,
+      "IDSW": 244,
+      "gate_err_no_filter_%": 22.4,
+      "gate_err_sizejump_%": 17.9,
+      "gate_prec": 0.633,
+      "gate_rec": 0.746,
+      "gate_f1": 0.685
+    },
+    {
+      "config": "rfdetr_small_512_ocsort",
+      "detector": "rfdetr_small_512",
+      "tracker": "ocsort",
+      "HOTA": 38.06,
+      "DetA": 31.32,
+      "AssA": 46.43,
+      "IDF1": 42.92,
+      "MOTA": 33.46,
+      "IDSW": 219,
+      "gate_err_no_filter_%": 0.0,
+      "gate_err_sizejump_%": 7.5,
+      "gate_prec": 0.839,
+      "gate_rec": 0.776,
+      "gate_f1": 0.806
+    },
+    {
+      "config": "rfdetr_small_512_botsort",
+      "detector": "rfdetr_small_512",
+      "tracker": "botsort",
+      "HOTA": 39.24,
+      "DetA": 30.46,
+      "AssA": 50.72,
+      "IDF1": 44.93,
+      "MOTA": 32.47,
+      "IDSW": 127,
+      "gate_err_no_filter_%": 23.9,
+      "gate_err_sizejump_%": 23.9,
+      "gate_prec": 0.902,
+      "gate_rec": 0.687,
+      "gate_f1": 0.78
+    },
+    {
+      "config": "rfdetr_small_768_botsort",
+      "detector": "rfdetr_small_768",
+      "tracker": "botsort",
+      "HOTA": 40.1,
+      "DetA": 31.98,
+      "AssA": 50.47,
+      "IDF1": 45.15,
+      "MOTA": 34.09,
+      "IDSW": 130,
+      "gate_err_no_filter_%": 13.4,
+      "gate_err_sizejump_%": 19.4,
+      "gate_prec": 0.889,
+      "gate_rec": 0.716,
+      "gate_f1": 0.793
+    },
+    {
+      "config": "rfdetr_medium_512_botsort",
+      "detector": "rfdetr_medium_512",
+      "tracker": "botsort",
+      "HOTA": 38.88,
+      "DetA": 29.68,
+      "AssA": 51.16,
+      "IDF1": 43.58,
+      "MOTA": 31.1,
+      "IDSW": 112,
+      "gate_err_no_filter_%": 35.8,
+      "gate_err_sizejump_%": 35.8,
+      "gate_prec": 0.977,
+      "gate_rec": 0.627,
+      "gate_f1": 0.764
+    }
+  ],
+  "reid_tracklet_stitching": {
+    "merges": 22,
+    "HOTA": 40.6,
+    "IDF1": 46.05,
+    "MOTA": 34.1,
+    "IDSW": 119,
+    "gate_err_pct": 16.4,
+    "gate_f1": 0.813
+  },
+  "camera_shift_mae": {
+    "orb_ransac_px": 0.09,
+    "phase_corr_px": 0.07
+  }
+}

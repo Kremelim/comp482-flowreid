@@ -1,0 +1,882 @@
+{
+  "env": {
+    "python": "3.13.18",
+    "torch": "2.14.1+cu130",
+    "torchvision": "0.29.1+cu130",
+    "timm": "1.0.15",
+    "gpu_name": "NVIDIA L4",
+    "gpu_vram_gb": 22.03,
+    "amp_dtype": "torch.bfloat16",
+    "tf32_enabled": true,
+    "num_workers": 4
+  },
+  "dataset_stats": {
+    "train_ids": 600,
+    "train_images": 10207,
+    "val_ids": 151,
+    "val_query_images": 647,
+    "val_gallery_images": 2073,
+    "test_ids": 750,
+    "test_query_images": 3368,
+    "test_gallery_images": 15913
+  },
+  "main_3seed": {
+    "OSNet-x1.0 (Pretrained, CNN)": {
+      "arch": "osnet",
+      "rank1_mean": 88.38,
+      "rank1_std": 0.49,
+      "rank5_mean": 96.31,
+      "rank5_std": 0.56,
+      "mAP_mean": 72.7,
+      "mAP_std": 0.43,
+      "train_time_s_mean": 695.1,
+      "params_M": 2.478,
+      "latency_b1_ms": 23.08,
+      "throughput_b64": 2007.9
+    },
+    "ResNet-50 + BNNeck (Pretrained, CNN)": {
+      "arch": "resnet50",
+      "rank1_mean": 80.67,
+      "rank1_std": 0.09,
+      "rank5_mean": 92.95,
+      "rank5_std": 0.03,
+      "mAP_mean": 60.4,
+      "mAP_std": 0.59,
+      "train_time_s_mean": 733.4,
+      "params_M": 24.741,
+      "latency_b1_ms": 10.066,
+      "throughput_b64": 1838.4
+    },
+    "ViT-B/16 + BNNeck (Pretrained, Transformer)": {
+      "arch": "vit_b16",
+      "rank1_mean": 93.78,
+      "rank1_std": 0.09,
+      "rank5_mean": 98.26,
+      "rank5_std": 0.05,
+      "mAP_mean": 84.85,
+      "mAP_std": 0.18,
+      "train_time_s_mean": 1152.1,
+      "params_M": 86.209,
+      "latency_b1_ms": 8.303,
+      "throughput_b64": 1192.7
+    }
+  },
+  "complexity": {
+    "osnet": {
+      "params_M": 2.478,
+      "gpu_name": "NVIDIA L4",
+      "latency_b1_ms_median": 23.08,
+      "latency_b1_ms_p95": 23.57,
+      "throughput_b64_crops_s": 2007.9
+    },
+    "resnet50": {
+      "params_M": 24.741,
+      "gpu_name": "NVIDIA L4",
+      "latency_b1_ms_median": 10.066,
+      "latency_b1_ms_p95": 10.842,
+      "throughput_b64_crops_s": 1838.4
+    },
+    "vit_b16": {
+      "params_M": 86.209,
+      "gpu_name": "NVIDIA L4",
+      "latency_b1_ms_median": 8.303,
+      "latency_b1_ms_p95": 8.609,
+      "throughput_b64_crops_s": 1192.7
+    }
+  },
+  "test_results": {
+    "osnet_scratch_s42": {
+      "rank1": 56.799285888671875,
+      "rank5": 78.02850341796875,
+      "rank10": 84.82778930664062,
+      "mAP": 35.746431675422755,
+      "num_valid_queries": 3368
+    },
+    "osnet_pretrained_s42": {
+      "rank1": 87.91567993164062,
+      "rank5": 95.66508483886719,
+      "rank10": 97.6543960571289,
+      "mAP": 72.2037238481314,
+      "num_valid_queries": 3368
+    },
+    "osnet_pretrained_s123": {
+      "rank1": 88.33135223388672,
+      "rank5": 96.6745834350586,
+      "rank10": 97.92161560058594,
+      "mAP": 72.93104918076216,
+      "num_valid_queries": 3368
+    },
+    "osnet_pretrained_s456": {
+      "rank1": 88.8954849243164,
+      "rank5": 96.58551025390625,
+      "rank10": 98.09976196289062,
+      "mAP": 72.98004889627421,
+      "num_valid_queries": 3368
+    },
+    "resnet50_pretrained_s42": {
+      "rank1": 80.76010131835938,
+      "rank5": 92.9334945678711,
+      "rank10": 95.57601165771484,
+      "mAP": 59.76946993973989,
+      "num_valid_queries": 3368
+    },
+    "resnet50_pretrained_s123": {
+      "rank1": 80.6710205078125,
+      "rank5": 92.99287414550781,
+      "rank10": 96.40736389160156,
+      "mAP": 60.927572523090724,
+      "num_valid_queries": 3368
+    },
+    "resnet50_pretrained_s456": {
+      "rank1": 80.58194732666016,
+      "rank5": 92.9334945678711,
+      "rank10": 95.78384399414062,
+      "mAP": 60.494561743165356,
+      "num_valid_queries": 3368
+    },
+    "vit_b16_pretrained_s42": {
+      "rank1": 93.88360595703125,
+      "rank5": 98.30760192871094,
+      "rank10": 99.10926055908203,
+      "mAP": 84.94705609122718,
+      "num_valid_queries": 3368
+    },
+    "vit_b16_pretrained_s123": {
+      "rank1": 93.76484680175781,
+      "rank5": 98.21852111816406,
+      "rank10": 99.10926055908203,
+      "mAP": 84.96039645101588,
+      "num_valid_queries": 3368
+    },
+    "vit_b16_pretrained_s456": {
+      "rank1": 93.70545959472656,
+      "rank5": 98.24822235107422,
+      "rank10": 99.07957458496094,
+      "mAP": 84.64745814629948,
+      "num_valid_queries": 3368
+    },
+    "ablation_loss_id_only_s42": {
+      "rank1": 88.27197265625,
+      "rank5": 96.14013671875,
+      "rank10": 97.74346923828125,
+      "mAP": 70.97628408666472,
+      "num_valid_queries": 3368
+    },
+    "ablation_loss_triplet_only_s42": {
+      "rank1": 87.02494049072266,
+      "rank5": 95.54631805419922,
+      "rank10": 97.56532287597656,
+      "mAP": 71.44559147459779,
+      "num_valid_queries": 3368
+    },
+    "ablation_aug_no_re_s42": {
+      "rank1": 85.71852111816406,
+      "rank5": 94.59619903564453,
+      "rank10": 96.64488983154297,
+      "mAP": 67.52167395927401,
+      "num_valid_queries": 3368
+    }
+  },
+  "runs_compact": {
+    "osnet_scratch_s42": {
+      "run_name": "osnet_scratch_s42",
+      "arch": "osnet",
+      "pretrained": false,
+      "loss_mode": "id+triplet",
+      "use_random_erasing": true,
+      "seed": 42,
+      "epochs": 40,
+      "params": 2477732,
+      "params_M": 2.478,
+      "base_lr": 0.0015,
+      "head_lr": 0.0015,
+      "weight_decay": 0.0005,
+      "gpu_name": "NVIDIA L4",
+      "train_time_s": 721.65,
+      "best_epoch": 40,
+      "best_val": {
+        "rank1": 72.48841094970703,
+        "rank5": 89.02627563476562,
+        "rank10": 92.42658996582031,
+        "mAP": 59.34591549868753,
+        "num_valid_queries": 647
+      }
+    },
+    "osnet_pretrained_s42": {
+      "run_name": "osnet_pretrained_s42",
+      "arch": "osnet",
+      "pretrained": true,
+      "loss_mode": "id+triplet",
+      "use_random_erasing": true,
+      "seed": 42,
+      "epochs": 40,
+      "params": 2477732,
+      "params_M": 2.478,
+      "base_lr": 0.0005,
+      "head_lr": 0.0015,
+      "weight_decay": 0.0005,
+      "gpu_name": "NVIDIA L4",
+      "train_time_s": 694.83,
+      "best_epoch": 40,
+      "best_val": {
+        "rank1": 92.42658996582031,
+        "rank5": 96.90880584716797,
+        "rank10": 98.60896301269531,
+        "mAP": 87.7128174309974,
+        "num_valid_queries": 647
+      }
+    },
+    "osnet_pretrained_s123": {
+      "run_name": "osnet_pretrained_s123",
+      "arch": "osnet",
+      "pretrained": true,
+      "loss_mode": "id+triplet",
+      "use_random_erasing": true,
+      "seed": 123,
+      "epochs": 40,
+      "params": 2477732,
+      "params_M": 2.478,
+      "base_lr": 0.0005,
+      "head_lr": 0.0015,
+      "weight_decay": 0.0005,
+      "gpu_name": "NVIDIA L4",
+      "train_time_s": 695.33,
+      "best_epoch": 40,
+      "best_val": {
+        "rank1": 92.73570251464844,
+        "rank5": 97.37248992919922,
+        "rank10": 98.29984283447266,
+        "mAP": 87.46425847217797,
+        "num_valid_queries": 647
+      }
+    },
+    "osnet_pretrained_s456": {
+      "run_name": "osnet_pretrained_s456",
+      "arch": "osnet",
+      "pretrained": true,
+      "loss_mode": "id+triplet",
+      "use_random_erasing": true,
+      "seed": 456,
+      "epochs": 40,
+      "params": 2477732,
+      "params_M": 2.478,
+      "base_lr": 0.0005,
+      "head_lr": 0.0015,
+      "weight_decay": 0.0005,
+      "gpu_name": "NVIDIA L4",
+      "train_time_s": 695.25,
+      "best_epoch": 40,
+      "best_val": {
+        "rank1": 93.6630630493164,
+        "rank5": 98.1452865600586,
+        "rank10": 98.91808319091797,
+        "mAP": 88.3033183077384,
+        "num_valid_queries": 647
+      }
+    },
+    "resnet50_pretrained_s42": {
+      "run_name": "resnet50_pretrained_s42",
+      "arch": "resnet50",
+      "pretrained": true,
+      "loss_mode": "id+triplet",
+      "use_random_erasing": true,
+      "seed": 42,
+      "epochs": 40,
+      "params": 24740928,
+      "params_M": 24.741,
+      "base_lr": 0.0002,
+      "head_lr": 0.001,
+      "weight_decay": 0.0005,
+      "gpu_name": "NVIDIA L4",
+      "train_time_s": 747.14,
+      "best_epoch": 35,
+      "best_val": {
+        "rank1": 88.40803527832031,
+        "rank5": 97.21792602539062,
+        "rank10": 98.45440673828125,
+        "mAP": 79.15223146838332,
+        "num_valid_queries": 647
+      }
+    },
+    "resnet50_pretrained_s123": {
+      "run_name": "resnet50_pretrained_s123",
+      "arch": "resnet50",
+      "pretrained": true,
+      "loss_mode": "id+triplet",
+      "use_random_erasing": true,
+      "seed": 123,
+      "epochs": 40,
+      "params": 24740928,
+      "params_M": 24.741,
+      "base_lr": 0.0002,
+      "head_lr": 0.001,
+      "weight_decay": 0.0005,
+      "gpu_name": "NVIDIA L4",
+      "train_time_s": 726.49,
+      "best_epoch": 40,
+      "best_val": {
+        "rank1": 87.17156219482422,
+        "rank5": 96.59969329833984,
+        "rank10": 97.68160247802734,
+        "mAP": 79.07536018790213,
+        "num_valid_queries": 647
+      }
+    },
+    "resnet50_pretrained_s456": {
+      "run_name": "resnet50_pretrained_s456",
+      "arch": "resnet50",
+      "pretrained": true,
+      "loss_mode": "id+triplet",
+      "use_random_erasing": true,
+      "seed": 456,
+      "epochs": 40,
+      "params": 24740928,
+      "params_M": 24.741,
+      "base_lr": 0.0002,
+      "head_lr": 0.001,
+      "weight_decay": 0.0005,
+      "gpu_name": "NVIDIA L4",
+      "train_time_s": 726.44,
+      "best_epoch": 40,
+      "best_val": {
+        "rank1": 88.71715545654297,
+        "rank5": 97.06336975097656,
+        "rank10": 98.29984283447266,
+        "mAP": 79.92642964717915,
+        "num_valid_queries": 647
+      }
+    },
+    "vit_b16_pretrained_s42": {
+      "run_name": "vit_b16_pretrained_s42",
+      "arch": "vit_b16",
+      "pretrained": true,
+      "loss_mode": "id+triplet",
+      "use_random_erasing": true,
+      "seed": 42,
+      "epochs": 40,
+      "params": 86208768,
+      "params_M": 86.209,
+      "base_lr": 5e-05,
+      "head_lr": 0.0005,
+      "weight_decay": 0.01,
+      "gpu_name": "NVIDIA L4",
+      "train_time_s": 1157.32,
+      "best_epoch": 40,
+      "best_val": {
+        "rank1": 95.82689666748047,
+        "rank5": 99.22720336914062,
+        "rank10": 99.53632354736328,
+        "mAP": 93.73322832163514,
+        "num_valid_queries": 647
+      }
+    },
+    "vit_b16_pretrained_s123": {
+      "run_name": "vit_b16_pretrained_s123",
+      "arch": "vit_b16",
+      "pretrained": true,
+      "loss_mode": "id+triplet",
+      "use_random_erasing": true,
+      "seed": 123,
+      "epochs": 40,
+      "params": 86208768,
+      "params_M": 86.209,
+      "base_lr": 5e-05,
+      "head_lr": 0.0005,
+      "weight_decay": 0.01,
+      "gpu_name": "NVIDIA L4",
+      "train_time_s": 1154.08,
+      "best_epoch": 40,
+      "best_val": {
+        "rank1": 95.20865631103516,
+        "rank5": 98.91808319091797,
+        "rank10": 99.38175964355469,
+        "mAP": 93.23381590295614,
+        "num_valid_queries": 647
+      }
+    },
+    "vit_b16_pretrained_s456": {
+      "run_name": "vit_b16_pretrained_s456",
+      "arch": "vit_b16",
+      "pretrained": true,
+      "loss_mode": "id+triplet",
+      "use_random_erasing": true,
+      "seed": 456,
+      "epochs": 40,
+      "params": 86208768,
+      "params_M": 86.209,
+      "base_lr": 5e-05,
+      "head_lr": 0.0005,
+      "weight_decay": 0.01,
+      "gpu_name": "NVIDIA L4",
+      "train_time_s": 1144.81,
+      "best_epoch": 40,
+      "best_val": {
+        "rank1": 96.29057312011719,
+        "rank5": 98.91808319091797,
+        "rank10": 99.38175964355469,
+        "mAP": 93.73681705550521,
+        "num_valid_queries": 647
+      }
+    },
+    "ablation_loss_id_only_s42": {
+      "run_name": "ablation_loss_id_only_s42",
+      "arch": "osnet",
+      "pretrained": true,
+      "loss_mode": "id_only",
+      "use_random_erasing": true,
+      "seed": 42,
+      "epochs": 40,
+      "params": 2477732,
+      "params_M": 2.478,
+      "base_lr": 0.0005,
+      "head_lr": 0.0015,
+      "weight_decay": 0.0005,
+      "gpu_name": "NVIDIA L4",
+      "train_time_s": 717.53,
+      "best_epoch": 40,
+      "best_val": {
+        "rank1": 91.96290588378906,
+        "rank5": 96.59969329833984,
+        "rank10": 98.45440673828125,
+        "mAP": 85.00994726084824,
+        "num_valid_queries": 647
+      }
+    },
+    "ablation_loss_triplet_only_s42": {
+      "run_name": "ablation_loss_triplet_only_s42",
+      "arch": "osnet",
+      "pretrained": true,
+      "loss_mode": "triplet_only",
+      "use_random_erasing": true,
+      "seed": 42,
+      "epochs": 40,
+      "params": 2477732,
+      "params_M": 2.478,
+      "base_lr": 0.0005,
+      "head_lr": 0.0015,
+      "weight_decay": 0.0005,
+      "gpu_name": "NVIDIA L4",
+      "train_time_s": 719.49,
+      "best_epoch": 40,
+      "best_val": {
+        "rank1": 92.42658996582031,
+        "rank5": 97.06336975097656,
+        "rank10": 98.45440673828125,
+        "mAP": 87.14224666681241,
+        "num_valid_queries": 647
+      }
+    },
+    "ablation_aug_no_re_s42": {
+      "run_name": "ablation_aug_no_re_s42",
+      "arch": "osnet",
+      "pretrained": true,
+      "loss_mode": "id+triplet",
+      "use_random_erasing": false,
+      "seed": 42,
+      "epochs": 40,
+      "params": 2477732,
+      "params_M": 2.478,
+      "base_lr": 0.0005,
+      "head_lr": 0.0015,
+      "weight_decay": 0.0005,
+      "gpu_name": "NVIDIA L4",
+      "train_time_s": 688.72,
+      "best_epoch": 40,
+      "best_val": {
+        "rank1": 92.58113861083984,
+        "rank5": 97.06336975097656,
+        "rank10": 98.29984283447266,
+        "mAP": 85.67390560682105,
+        "num_valid_queries": 647
+      }
+    }
+  },
+  "cosine_stats": {
+    "Scratch OSNet": {
+      "pos_mean": 0.4576,
+      "neg_mean": 0.0132,
+      "gap": 0.4444
+    },
+    "Pretrained OSNet": {
+      "pos_mean": 0.5394,
+      "neg_mean": 0.015,
+      "gap": 0.5244
+    },
+    "Pretrained ViT-B/16": {
+      "pos_mean": 0.5306,
+      "neg_mean": 0.0137,
+      "gap": 0.5169
+    }
+  },
+  "failure_categories": {
+    "Background / Crop Ambiguity": 212,
+    "Similar Clothing": 70,
+    "Occlusion / Viewpoint Change": 54,
+    "Illumination / Camera Shift": 53,
+    "Low-Res / Blur": 18
+  },
+  "failure_examples": [
+    {
+      "q_idx": 1,
+      "q_pid": 1,
+      "q_cam": 2,
+      "rank1_correct": false,
+      "top1_g_idx": 2368,
+      "top1_g_pid": 0,
+      "top1_g_cam": 6,
+      "top1_sim": 0.5330371260643005,
+      "first_true_rank": 6,
+      "first_true_g_idx": 2841,
+      "first_true_sim": 0.4957636892795563,
+      "ap": 0.23929593353272963,
+      "category": "Background / Crop Ambiguity"
+    },
+    {
+      "q_idx": 51,
+      "q_pid": 17,
+      "q_cam": 4,
+      "rank1_correct": false,
+      "top1_g_idx": 1739,
+      "top1_g_pid": 0,
+      "top1_g_cam": 4,
+      "top1_sim": 0.7084720730781555,
+      "first_true_rank": 96,
+      "first_true_g_idx": 3023,
+      "first_true_sim": 0.38509610295295715,
+      "ap": 0.00942919716123309,
+      "category": "Similar Clothing"
+    },
+    {
+      "q_idx": 27,
+      "q_pid": 8,
+      "q_cam": 1,
+      "rank1_correct": false,
+      "top1_g_idx": 2955,
+      "top1_g_pid": 13,
+      "top1_g_cam": 5,
+      "top1_sim": 0.40023672580718994,
+      "first_true_rank": 139,
+      "first_true_g_idx": 2944,
+      "first_true_sim": 0.22797991335391998,
+      "ap": 0.010090628795664768,
+      "category": "Occlusion / Viewpoint Change"
+    },
+    {
+      "q_idx": 29,
+      "q_pid": 8,
+      "q_cam": 6,
+      "rank1_correct": false,
+      "top1_g_idx": 2345,
+      "top1_g_pid": 0,
+      "top1_g_cam": 6,
+      "top1_sim": 0.49295011162757874,
+      "first_true_rank": 237,
+      "first_true_g_idx": 2944,
+      "first_true_sim": 0.27176520228385925,
+      "ap": 0.0033229301166441093,
+      "category": "Illumination / Camera Shift"
+    },
+    {
+      "q_idx": 105,
+      "q_pid": 40,
+      "q_cam": 4,
+      "rank1_correct": false,
+      "top1_g_idx": 4195,
+      "top1_g_pid": 154,
+      "top1_g_cam": 1,
+      "top1_sim": 0.5490520596504211,
+      "first_true_rank": 14,
+      "first_true_g_idx": 3197,
+      "first_true_sim": 0.45007583498954773,
+      "ap": 0.07142857142857142,
+      "category": "Low-Res / Blur"
+    },
+    {
+      "q_idx": 17,
+      "q_pid": 5,
+      "q_cam": 2,
+      "rank1_correct": false,
+      "top1_g_idx": 2969,
+      "top1_g_pid": 15,
+      "top1_g_cam": 2,
+      "top1_sim": 0.6222395300865173,
+      "first_true_rank": 2,
+      "first_true_g_idx": 2903,
+      "first_true_sim": 0.6144967079162598,
+      "ap": 0.855428266185934,
+      "category": "Background / Crop Ambiguity"
+    },
+    {
+      "q_idx": 65,
+      "q_pid": 24,
+      "q_cam": 1,
+      "rank1_correct": false,
+      "top1_g_idx": 3582,
+      "top1_g_pid": 89,
+      "top1_g_cam": 2,
+      "top1_sim": 0.7684663534164429,
+      "first_true_rank": 7,
+      "first_true_g_idx": 3078,
+      "first_true_sim": 0.7115036845207214,
+      "ap": 0.11619472512848475,
+      "category": "Similar Clothing"
+    },
+    {
+      "q_idx": 28,
+      "q_pid": 8,
+      "q_cam": 5,
+      "rank1_correct": false,
+      "top1_g_idx": 7157,
+      "top1_g_pid": 478,
+      "top1_g_cam": 1,
+      "top1_sim": 0.349895715713501,
+      "first_true_rank": 109,
+      "first_true_g_idx": 2945,
+      "first_true_sim": 0.23439808189868927,
+      "ap": 0.0035836010116883977,
+      "category": "Occlusion / Viewpoint Change"
+    },
+    {
+      "q_idx": 30,
+      "q_pid": 9,
+      "q_cam": 1,
+      "rank1_correct": false,
+      "top1_g_idx": 5288,
+      "top1_g_pid": 247,
+      "top1_g_cam": 6,
+      "top1_sim": 0.4540751874446869,
+      "first_true_rank": 7,
+      "first_true_g_idx": 2952,
+      "first_true_sim": 0.3848590552806854,
+      "ap": 0.08523013279884316,
+      "category": "Illumination / Camera Shift"
+    },
+    {
+      "q_idx": 135,
+      "q_pid": 54,
+      "q_cam": 2,
+      "rank1_correct": false,
+      "top1_g_idx": 14910,
+      "top1_g_pid": 1369,
+      "top1_g_cam": 3,
+      "top1_sim": 0.5523262023925781,
+      "first_true_rank": 4,
+      "first_true_g_idx": 3317,
+      "first_true_sim": 0.47975483536720276,
+      "ap": 0.13150380969293415,
+      "category": "Low-Res / Blur"
+    },
+    {
+      "q_idx": 21,
+      "q_pid": 5,
+      "q_cam": 6,
+      "rank1_correct": false,
+      "top1_g_idx": 2969,
+      "top1_g_pid": 15,
+      "top1_g_cam": 2,
+      "top1_sim": 0.6528235673904419,
+      "first_true_rank": 2,
+      "first_true_g_idx": 2899,
+      "first_true_sim": 0.6150527000427246,
+      "ap": 0.4764483891397978,
+      "category": "Background / Crop Ambiguity"
+    },
+    {
+      "q_idx": 71,
+      "q_pid": 25,
+      "q_cam": 6,
+      "rank1_correct": false,
+      "top1_g_idx": 8378,
+      "top1_g_pid": 625,
+      "top1_g_cam": 6,
+      "top1_sim": 0.671914279460907,
+      "first_true_rank": 3,
+      "first_true_g_idx": 3082,
+      "first_true_sim": 0.6618179678916931,
+      "ap": 0.28147759103641457,
+      "category": "Similar Clothing"
+    }
+  ],
+  "hypothesis_h1": {
+    "occlusion": {
+      "OSNet-x1.0": [
+        {
+          "frac": 0.0,
+          "rank1": 87.8,
+          "mAP": 71.73
+        },
+        {
+          "frac": 0.2,
+          "rank1": 77.38,
+          "mAP": 58.84
+        },
+        {
+          "frac": 0.35,
+          "rank1": 63.21,
+          "mAP": 44.88
+        },
+        {
+          "frac": 0.5,
+          "rank1": 29.63,
+          "mAP": 20.22
+        }
+      ],
+      "ResNet-50": [
+        {
+          "frac": 0.0,
+          "rank1": 80.4,
+          "mAP": 59.11
+        },
+        {
+          "frac": 0.2,
+          "rank1": 70.1,
+          "mAP": 47.75
+        },
+        {
+          "frac": 0.35,
+          "rank1": 60.36,
+          "mAP": 38.96
+        },
+        {
+          "frac": 0.5,
+          "rank1": 40.41,
+          "mAP": 23.22
+        }
+      ],
+      "ViT-B/16": [
+        {
+          "frac": 0.0,
+          "rank1": 93.85,
+          "mAP": 84.77
+        },
+        {
+          "frac": 0.2,
+          "rank1": 89.22,
+          "mAP": 76.58
+        },
+        {
+          "frac": 0.35,
+          "rank1": 82.66,
+          "mAP": 67.57
+        },
+        {
+          "frac": 0.5,
+          "rank1": 58.4,
+          "mAP": 43.44
+        }
+      ]
+    },
+    "blur": {
+      "OSNet-x1.0": [
+        {
+          "radius": 0.0,
+          "rank1": 87.8,
+          "mAP": 71.73
+        },
+        {
+          "radius": 1.0,
+          "rank1": 87.47,
+          "mAP": 72.04
+        },
+        {
+          "radius": 2.0,
+          "rank1": 84.32,
+          "mAP": 67.76
+        },
+        {
+          "radius": 3.0,
+          "rank1": 73.43,
+          "mAP": 56.24
+        }
+      ],
+      "ResNet-50": [
+        {
+          "radius": 0.0,
+          "rank1": 80.4,
+          "mAP": 59.11
+        },
+        {
+          "radius": 1.0,
+          "rank1": 80.73,
+          "mAP": 59.86
+        },
+        {
+          "radius": 2.0,
+          "rank1": 74.58,
+          "mAP": 53.68
+        },
+        {
+          "radius": 3.0,
+          "rank1": 54.04,
+          "mAP": 37.13
+        }
+      ],
+      "ViT-B/16": [
+        {
+          "radius": 0.0,
+          "rank1": 93.85,
+          "mAP": 84.77
+        },
+        {
+          "radius": 1.0,
+          "rank1": 93.79,
+          "mAP": 84.87
+        },
+        {
+          "radius": 2.0,
+          "rank1": 92.73,
+          "mAP": 82.73
+        },
+        {
+          "radius": 3.0,
+          "rank1": 88.87,
+          "mAP": 75.92
+        }
+      ]
+    }
+  },
+  "hypothesis_h2": {
+    "OSNet-x1.0": {
+      "single_frame": {
+        "rank1": 85.69,
+        "mAP": 74.71
+      },
+      "mean_pool": {
+        "rank1": 93.32,
+        "mAP": 87.8
+      },
+      "quality_gated": {
+        "rank1": 90.85,
+        "mAP": 83.71
+      }
+    },
+    "ResNet-50": {
+      "single_frame": {
+        "rank1": 75.94,
+        "mAP": 62.58
+      },
+      "mean_pool": {
+        "rank1": 88.22,
+        "mAP": 80.63
+      },
+      "quality_gated": {
+        "rank1": 85.09,
+        "mAP": 74.89
+      }
+    },
+    "ViT-B/16": {
+      "single_frame": {
+        "rank1": 92.7,
+        "mAP": 85.73
+      },
+      "mean_pool": {
+        "rank1": 96.57,
+        "mAP": 93.54
+      },
+      "quality_gated": {
+        "rank1": 95.77,
+        "mAP": 91.33
+      }
+    }
+  }
+}

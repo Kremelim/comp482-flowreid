@@ -1,0 +1,20 @@
+# Altın klip manifesti — flowreid golden add ile güncellenir, elle de düzenlenebilir.
+# Videolar git'e girmez: clip yolu proje köküne göredir (data/golden/...).
+clips:
+- name: demo-people-walking
+  clip: data/samples/people-walking.mp4
+  sha256: 822671fb20ed13ef9ead91d1f3678863b5aa078dd3b2ed45953fda39a61c979d
+  frames: 150
+  detector:
+    model: small
+    threshold: 0.3
+    person_only: true
+    optimize: true
+    max_input_side: 960
+  expected:
+    mean_persons_per_frame: 26.0733
+    frames_with_person_ratio: 1.0
+  tolerance:
+    mean_persons_rel: 0.1
+    person_ratio_abs: 0.05
+  note: supervision demo videosu (flowreid samples indirir); kendi altın kliplerimiz gelene kadar yer tutucu

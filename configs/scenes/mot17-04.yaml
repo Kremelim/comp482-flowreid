@@ -1,0 +1,10 @@
+# MOT17-04 (sabit kamera, yukarıdan yaya caddesi). Kapı: yatay çizgi y = 378 (H·0,35).
+# Seçim: GT izlerinin en çok kestiği aday çizgi (28 geçiş, 16 giriş / 12 çıkış). "in" = aşağı.
+gates:
+  - name: cadde
+    p1: [0, 378]
+    p2: [1920, 378]
+    in_point: [960, 1080]
+band_px: 15
+debounce_s: 2.0
+anchor: bottom_center

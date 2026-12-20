@@ -1,0 +1,10 @@
+# MOT17-09 (sabit kamera, mağaza önü). Kapı: dikey çizgi x = 1440 (W·0,75).
+# Seçim: GT izlerinin en çok kestiği aday çizgi (20 geçiş). "in" = sağa geçiş.
+gates:
+  - name: magaza
+    p1: [1440, 0]
+    p2: [1440, 1080]
+    in_point: [1920, 540]
+band_px: 15
+debounce_s: 2.0
+anchor: bottom_center

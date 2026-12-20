@@ -1,0 +1,7 @@
+# Geliştirme laptopu: RTX 3050 Ti Laptop (4 GB VRAM), Ryzen 5 6600H, 28 GB RAM
+# v0.1 ölçümü (people-walking 1080p, 300 kare, video yazmadan, 960 px küçültme öncesi):
+#   small FP32 15,0 FPS | small FP16 18,1 FPS | nano FP32 17,0 FPS | nano FP16 19,3 FPS
+#   small kare başına 13,5 kişi bulurken nano 12,0 buldu -> small + FP16 seçildi.
+detector:
+  model: small
+  optimize: true

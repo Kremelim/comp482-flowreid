@@ -1,0 +1,4 @@
+# GPU olmayan makinede (ya da CUDA kurulumu bozukken) çalıştırmak için.
+detector:
+  model: nano
+  device: cpu

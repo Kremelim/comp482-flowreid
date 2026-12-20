@@ -1,0 +1,61 @@
+# Tüm makineler için ortak varsayılanlar.
+# Makineye özel değerler: configs/machines/<makine>.yaml
+# Yalnızca tek bir bilgisayara özel, git'e girmeyecek değerler: configs/machines/<makine>.local.yaml
+
+seed: 0
+warmup_frames: 5          # ilk kareler (CUDA ısınması) süre istatistiğine katılmaz
+
+detector:
+  model: small            # nano | small | medium | large  (hepsi Apache-2.0)
+  threshold: 0.25         # yalnız-tespit modunda "kişi" eşiği. MOT17'de F1'i en yüksek yapan
+                          # eşik (K-017). Takip açıkken modele tracker.input_threshold verilir.
+  person_only: true       # MVP'de yalnızca "person" sınıfı
+  optimize: false         # rfdetr optimize_for_inference (ilk açılışı yavaşlatır)
+  device: auto            # auto | cuda | cpu
+  weights_dir: models     # indirilen ağırlıklar burada durur (git'e girmez)
+  max_input_side: 960     # kareyi modele vermeden önce uzun kenarı en fazla bu kadar px (0 = kapalı)
+
+tracker:
+  kind: botsort           # bytetrack | ocsort | botsort | none  (MOT17'de en iyi kimlik sürekliliği: K-018)
+  input_threshold: 0.1    # takipçiye giren en düşük skor (2. tur düşük skorluları kullanır)
+  high_conf_threshold: 0.35 # 1. tur eşiği (MOT17 taraması, K-018)
+  activation_threshold: 0.5 # yeni iz başlatmak için gereken skor (MOT17 taraması, K-018)
+  min_consecutive_frames: 2
+  min_iou: 0.1
+  lost_buffer_s: 1.0      # kaybolan iz 1 sn hatırlanır (2 sn ölçülebilir fark yaratmadı)
+  cmc: false              # kamera hareketi telafisi (yalnız botsort; sabit kamerada gereksiz)
+
+source:
+  realtime: false         # true: dosyayı canlı yayın gibi oynat ("sahte canlı")
+  reconnect_delay_s: 1.0
+  max_reconnect_delay_s: 10.0
+  open_timeout_s: 10.0
+  rtsp_transport: tcp     # Wi-Fi'da tcp, udp'den daha az kare kaybeder
+
+output:
+  root: runs
+  save_video: true
+  save_parquet: true
+  video_codec: h264       # tarayıcıda oynar (arayüzdeki kayıt oynatıcı); mp4v eski yazıcı
+  live_video_fps: 15.0    # canlı kaynağın kaydedilen videosunun kare hızı
+  video_max_side: 1280    # açıklamalı video bu boyuta küçültülür (4K kaydetmek kare başına ~94 ms)
+  save_raw: false         # canlıda ham kareleri raw.mp4'e yaz (tekrar oynatmak için; --save-raw)
+  raw_crf: 18             # ham kaydın H.264 kalitesi (küçük kişiler bozulmasın diye yüksek)
+  crossing_highlight_s: 1.5 # geçen kişinin kutusu bu kadar sn vurgulanır ("GIRIS #id")
+
+monitor:                  # kamera kayması uyarısı (K-025)
+  shift_check_s: 1.0      # saniyede bir kıyas (laptopta ~20 ms)
+  shift_warn_px: 15.0     # histerezis bandı kadar kayma kapıyı bozar
+  shift_confirm_checks: 3 # geçen bir araç tek kontrolde yanlış alarm vermesin
+  shift_work_width: 640   # köşe eşleme bu genişlikte (480'de kalabalık sahnede sapmalar arttı)
+  shift_features: 1500
+  shift_min_inliers: 20
+
+ui:                       # tarayıcı arayüzü: uv run flowreid ui
+  host: 127.0.0.1         # yalnız bu bilgisayar; ağa açmak için --host 0.0.0.0 (görüntü herkese açılır)
+  port: 8080
+  preview_fps: 10.0       # tarayıcıya giden önizleme; işleme hızını etkilemez
+  preview_max_side: 960
+  jpeg_quality: 80
+  recent_events: 20
+  dvr_seconds: 60         # canlı görüntüde geri sarılabilen süre (kamera başına ~30-60 MB bellek)

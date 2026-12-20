@@ -1,0 +1,7 @@
+# Ana istasyon: i5-13400F, RTX 4060 Ti (8 GB VRAM), 32 GB RAM
+# v0.1 ölçümü (23.09.2026, people-walking 1080p, 300 kare, video kaydı açık, eşik 0,3):
+#   small 23,6 FPS, tespit p50 17,1 ms, 25,72 kişi/kare | medium 24,5 FPS, 16,8 ms, 23,61 kişi/kare
+#   Medium yavaş değil ama daha az kişi buluyor -> small (K-015). v0.2'de GT ile yeniden bakılacak.
+detector:
+  model: small
+  optimize: true

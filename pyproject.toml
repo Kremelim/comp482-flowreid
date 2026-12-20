@@ -1,0 +1,67 @@
+[project]
+name = "flowreid"
+version = "0.3.0.dev0"
+description = "Çok kameralı insan akışı analizi: tespit, takip, sayım, ısı haritası ve kameralar arası Re-ID"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "torch>=2.6",
+    "torchvision>=0.21",
+    "rfdetr>=1.9",
+    "supervision>=0.26",
+    "opencv-python>=4.10",
+    "av>=14",
+    "numpy>=1.26",
+    "pandas>=2.2",
+    "pyarrow>=17",
+    "pydantic>=2.8",
+    "pyyaml>=6",
+    "trackers>=2.6.1",
+    "nicegui>=2",
+]
+
+[project.scripts]
+flowreid = "flowreid.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "ruff>=0.6",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/flowreid"]
+
+# PyTorch'u CUDA 12.6 derlemesinden al (bkz. docs/kararlar.md, K-003).
+# macOS'ta bu indeks kullanılmaz; orada PyPI'daki CPU/MPS sürümü gelir.
+[tool.uv.sources]
+torch = [{ index = "pytorch-cu126", marker = "sys_platform == 'win32' or sys_platform == 'linux'" }]
+torchvision = [{ index = "pytorch-cu126", marker = "sys_platform == 'win32' or sys_platform == 'linux'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cu126"
+url = "https://download.pytorch.org/whl/cu126"
+explicit = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "gpu: GPU ve model ağırlığı gerektirir (varsayılan koşuda atlanır)",
+    "golden: altın klip regresyon testleri (yerel veri gerektirir)",
+]
+addopts = "-m 'not gpu and not golden'"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["flowreid"]
+known-local-folder = ["conftest"]

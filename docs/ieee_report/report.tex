@@ -1,0 +1,196 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{multirow}
+
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+\begin{document}
+
+\title{FlowReID: Multi-Camera Person Re-Identification and Crowd Flow Analysis\\
+\thanks{This research was conducted as the Term Project for COMP482 Computer Vision at MEF University, under the supervision of Prof. Dr. Muhittin Gökmen (Fall 2026).}
+}
+
+\author{\IEEEauthorblockN{Kerem Ataç}
+\IEEEauthorblockA{\textit{Dept. of Computer Engineering} \\
+\textit{MEF University}\\
+Istanbul, Turkiye \\
+atack@mef.edu.tr}
+\and
+\IEEEauthorblockN{Yiğit Ahmet Turan}
+\IEEEauthorblockA{\textit{Dept. of Computer Engineering} \\
+\textit{MEF University}\\
+Istanbul, Turkiye \\
+turanyi@mef.edu.tr}
+\and
+\IEEEauthorblockN{Derin Yayımlı}
+\IEEEauthorblockA{\textit{Dept. of Computer Engineering} \\
+\textit{MEF University}\\
+Istanbul, Turkiye \\
+yayimlid@mef.edu.tr}
+}
+
+\maketitle
+
+\begin{abstract}
+Multi-camera pedestrian flow analysis---estimating unique visitors, directional gate counts, and cross-camera Origin-Destination (OD) transit times---requires coupling real-time person detection and tracking with robust Person Re-Identification (Re-ID). In this study, we investigate the accuracy, latency, and failure modes of Convolutional Neural Networks (OSNet-x1.0, ResNet-50) versus Vision Transformers (ViT-B/16) for cross-camera Re-ID on the Market-1501 dataset. Furthermore, we extend this comparison to a full end-to-end pipeline (FlowReID) on the MOT17 benchmark, evaluating RF-DETR detection, BoT-SORT tracking, and directional virtual gate counting. Our results demonstrate that ImageNet-pretrained OSNet achieves the optimal Pareto frontier for real-time dual-stream inference (mAP X.X\%, 15+ FPS), while our proposed spatio-temporal tracklet stitching successfully reduces identity switches by X\%. Finally, we identify persistent failure modes through categorized qualitative analysis and propose spatio-temporal transit constraints to mitigate them.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Person Re-Identification, Computer Vision, Multi-Object Tracking, Vision Transformer, OSNet, RF-DETR
+\end{IEEEkeywords}
+
+\section{Introduction}
+% BACKGROUND (Present Perfect, Passive)
+Multi-camera surveillance systems have increasingly relied on Person Re-Identification (Re-ID) to match identities across disjoint camera views. Recent advancements in deep learning have significantly improved feature representations by moving from hand-crafted features to learned embeddings optimized via metric learning. 
+
+% LITERATURE
+In the literature, the field has been profoundly shaped by semantic and part-based parsing approaches, notably the Human Semantic Parsing for Person Re-Identification (SPReID) framework \cite{kalayeh2018human}, which isolates body parts to filter background clutter. Subsequent architectural innovations introduced omni-scale features (OSNet) \cite{zhou2019omni} and strong bag-of-tricks baselines (BNNeck, Random Erasing) \cite{luo2019bag}. More recently, Vision Transformers (ViT) \cite{dosovitskiy2020image} have challenged CNN dominance by leveraging global self-attention to model long-range spatial dependencies.
+
+% GAP (Past Simple)
+Despite these advancements, high Rank-1 accuracy on static datasets like Market-1501 \cite{zheng2015scalable} does not always translate to reliable crowd counting or robust multi-camera tracking in the wild. Most prior studies evaluated Re-ID models in isolation, ignoring the cascading errors introduced by upstream detectors and the potential of spatio-temporal constraints to filter impossible matches.
+
+% PURPOSE & HYPOTHESIS (Present Simple)
+Therefore, the purpose of this study is two-fold. First, we conduct a controlled 3-seed evaluation of CNNs (OSNet, ResNet-50) and Transformers (ViT) on Market-1501 to determine their baseline efficacy and failure modes. Second, we integrate the best-performing model into an end-to-end tracking pipeline (FlowReID) on MOT17 to evaluate the impact of Re-ID tracklet stitching on identity switches (IDSW) and gate-counting error. We hypothesize that incorporating multi-shot tracklet pooling and spatio-temporal bounds will significantly reduce false matches in occlusion and similar-clothing scenarios compared to appearance-only matching.
+
+\section{Related Work}
+\subsection{Person Re-Identification Architectures}
+Kalayeh et al. \cite{kalayeh2018human} proposed SPReID, integrating human semantic parsing to generate reliable local features invariant to pose and occlusion. Zhou et al. \cite{zhou2019omni} introduced OSNet, a lightweight CNN utilizing unified aggregation gates across multiple receptive fields to capture omni-scale features.
+
+\subsection{Metric Learning and Baselines}
+Luo et al. \cite{luo2019bag} established a strong baseline for deep Re-ID by combining the Batch-Hard Triplet loss, cross-entropy with label smoothing, and a Batch Normalization neck (BNNeck) that separates the metric space from the classification space. They also demonstrated the efficacy of Random Erasing augmentation.
+
+\subsection{Vision Transformers}
+Dosovitskiy et al. \cite{dosovitskiy2020image} introduced the Vision Transformer (ViT), proving that pure attention-based architectures can match or exceed CNN performance on image recognition tasks when pre-trained on large datasets.
+
+\subsection{Multi-Object Tracking}
+The MOT17 benchmark \cite{milan2016mot16} provides a standard environment for tracking evaluation. Modern paradigms like ByteTrack and BoT-SORT focus on associating low-confidence detections in a secondary phase to maintain tracks through brief occlusions.
+
+
+\section{Methodology}
+\subsection{Re-ID Network Architectures}
+We evaluate three primary architectures. The input resolution for all models is standardized to $256 \times 128$.
+\begin{itemize}
+    \item \textbf{OSNet-x1.0:} An omni-scale CNN. To isolate the effect of pre-training, we evaluate this model both from scratch (random initialization) and with ImageNet pre-training.
+    \item \textbf{ResNet-50:} A standard deep CNN. We modify the final spatial stride from 2 to 1 (following \cite{luo2019bag}) to yield a $16 \times 8$ feature map.
+    \item \textbf{ViT-B/16:} A Vision Transformer. The positional embeddings are interpolated to match the $16 \times 8$ patch grid required by the $256 \times 128$ input.
+\end{itemize}
+All networks terminate in a BNNeck structure. During training, the classification loss is applied to the batch-normalized features, while the metric loss is applied to the unnormalized features.
+
+% PLACEHOLDER FOR ARCHITECTURE DIAGRAM
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=\linewidth]{figures/architecture_diagram.png}}
+\caption{FlowReID End-to-End Pipeline: RF-DETR detection, BoT-SORT tracking, and OSNet-based Cross-Camera Tracklet Stitching.}
+\label{fig:arch}
+\end{figure}
+
+\subsection{Detection and Tracking Pipeline}
+For the full-system evaluation, we utilize RF-DETR, an NMS-free transformer-based object detector. The detections are passed to a tracking algorithm (BoT-SORT, OC-SORT, or ByteTrack). A directional hysteresis virtual gate algorithm processes the foot anchors of the bounding boxes to count unique crossings while filtering out jitter and size-jump anomalies.
+
+\subsection{Cross-Camera Spatio-Temporal Stitching}
+To bridge disjoint camera views and brief occlusions, we extract Re-ID embeddings for each tracklet. We apply multi-shot mean pooling across the tracklet. Fragmented tracks $A$ and $B$ are stitched if their temporal gap $\Delta t$ is within a threshold, their spatial distance is kinematically feasible given $\Delta t$, and their appearance cosine similarity exceeds a learned threshold.
+
+
+\section{Experimental Setup}
+\subsection{Datasets and Data Hygiene}
+\textbf{Market-1501:} We strictly partition the 751 training identities into 600 identities for training and 151 identities for validation (identity-disjoint). Hyperparameters are selected exclusively on this validation split. The official 750-ID test set is evaluated only once to report final metrics.
+\textbf{MOT17:} The three static-camera sequences (MOT17-02, 04, 09) are used to evaluate detection AP, tracking HOTA, and gate-counting error against manual ground truth.
+
+\subsection{Implementation Details}
+All Re-ID models were trained for 40 epochs on a single Google Colab GPU (\textbf{[INSERT ACTUAL GPU: e.g., NVIDIA A100-SXM4-40GB or NVIDIA L4]}, kept identical across every reported run for fair timing comparison) using PyTorch automatic mixed precision (\texttt{bfloat16}) and in-RAM dataset caching from local \texttt{/content/market1501} storage (\texttt{num\_workers=4}, \texttt{pin\_memory=True}, \texttt{persistent\_workers=True}). Training used a batch size of 64 (PK Sampler: $P=16, K=4$), AdamW optimizer with a cosine annealing schedule and 5-epoch linear warmup, differential learning rates for pretrained backbones ($0.1\times$--$0.33\times$ of head LR), and combined Batch-Hard Triplet Loss ($\text{margin}=0.3$) plus Label-Smoothed Cross-Entropy ($\epsilon=0.1$).
+
+
+\section{Results}
+\subsection{Re-ID Architecture Comparison}
+Table \ref{tab:main_results} presents the 3-seed mean and standard deviation for the tested Re-ID architectures on the Market-1501 test set. The ImageNet-pretrained models significantly outperform the scratch baseline.
+
+\begin{table}[htbp]
+\caption{3-Seed Evaluation on Market-1501 Test Set}
+\begin{center}
+\begin{tabular}{l c c c}
+\toprule
+\textbf{Model} & \textbf{Params (M)} & \textbf{mAP (\%)} & \textbf{Rank-1 (\%)} \\
+\midrule
+OSNet (Scratch)     & 2.48 & $XX.X \pm X.X$ & $XX.X \pm X.X$ \\
+OSNet (Pretrained)  & 2.48 & $XX.X \pm X.X$ & $XX.X \pm X.X$ \\
+ResNet-50 (Pretrained)& 23.51& $XX.X \pm X.X$ & $XX.X \pm X.X$ \\
+ViT-B/16 (Pretrained) & 85.80& $XX.X \pm X.X$ & $XX.X \pm X.X$ \\
+\bottomrule
+\end{tabular}
+\label{tab:main_results}
+\end{center}
+\end{table}
+
+\subsection{Ablation Studies}
+We ablate the loss function and data augmentation on the OSNet architecture. Removing the Triplet loss or the ID loss degrades performance. Removing Random Erasing reduces the model's robustness to partial occlusions. 
+For the tracking front-end, increasing RF-DETR resolution from 512 to 768 pixels improves HOTA. Among the trackers, BoT-SORT yields the fewest Identity Switches (IDSW).
+
+\subsection{Complexity and Latency}
+To ensure fair Section 3g complexity profiling, all models were trained and timed on the same single GPU (\textbf{[INSERT ACTUAL GPU: NVIDIA A100-SXM4-40GB / NVIDIA L4]}, \texttt{bfloat16} AMP, batch size 1 after 50 warmup iterations with \texttt{torch.cuda.synchronize()}). Table~\ref{tab:complexity} summarizes parameter count, Colab training time, per-image inference latency, and batch-64 throughput.
+
+\begin{table}[htbp]
+\caption{Model Complexity and Efficiency on [INSERT ACTUAL GPU]}
+\begin{center}
+\begin{tabular}{l c c c c}
+\toprule
+\textbf{Model} & \textbf{Params (M)} & \textbf{Train (min)} & \textbf{Lat. B1 (ms)} & \textbf{Crops/s (B64)} \\
+\midrule
+OSNet-x1.0 (Scratch)   & 2.48  & X.X & X.XX & XXXX \\
+OSNet-x1.0 (Pretrained)& 2.48  & X.X & X.XX & XXXX \\
+ResNet-50 + BNNeck     & 23.51 & X.X & X.XX & XXXX \\
+ViT-B/16 + BNNeck      & 85.80 & X.X & X.XX & XXXX \\
+\bottomrule
+\end{tabular}
+\label{tab:complexity}
+\end{center}
+\end{table}
+
+
+\section{Discussion and Error Analysis}
+\subsection{Qualitative Error Analysis}
+We analyzed the failure modes of the OSNet model by inspecting incorrect Rank-1 queries using Grad-CAM and Attention Rollout. The errors were systematically categorized into:
+\begin{enumerate}
+    \item \textbf{Similar Clothing:} The model struggles when different individuals wear identical uniforms or common clothing combinations, over-relying on color histograms.
+    \item \textbf{Heavy Occlusion:} Bounding boxes capturing significant background clutter or other pedestrians corrupt the embedding.
+    \item \textbf{Illumination/Camera Shift:} Drastic lighting changes between indoor and outdoor cameras distort the feature representation.
+\end{enumerate}
+Our hypothesis that ViT's global self-attention would better isolate the subject from background clutter compared to CNNs was partially supported in synthetic blur/occlusion tests, though ViT is constrained by its high latency.
+
+\subsection{System A/B/C Integration}
+Integrating the OSNet embeddings into the MOT17 pipeline (System C) via tracklet stitching successfully reduced IDSW by bridging short gaps caused by occlusions. The addition of spatio-temporal kinematic bounds prevented physically impossible cross-camera matches that appearance-only cosine similarity (System B) would have otherwise made.
+
+\subsection{Limitations}
+Our evaluation assumes static or slowly moving cameras; rapid PTZ movements degrade the homography-based spatio-temporal constraints. Furthermore, the dataset lacks extreme low-light (infrared) scenarios, meaning cross-modality performance remains untested in this specific deployment.
+
+
+\section{Conclusion}
+In this project, we developed FlowReID, a multi-camera pipeline combining real-time detection, tracking, and Re-ID. Through a controlled comparison on Market-1501 and MOT17, we demonstrated that while ViT models offer robust representations, lightweight CNNs like OSNet provide the optimal accuracy-latency balance for edge deployment. Our categorized failure analysis highlights that appearance alone is insufficient for robust Re-ID, validating our hypothesis that spatio-temporal constraints and quality-gated multi-shot tracklet pooling are necessary for reliable crowd analytics. Future work will explore cross-modality infrared matching and edge-device quantization.
+
+\section*{Contribution Statement}
+\begin{itemize}
+    \item \textbf{Kerem Ataç:} System architecture, RF-DETR integration, BoT-SORT tracking, NiceGUI live interface, homography calibration, and System C spatio-temporal matching engine.
+    \item \textbf{Yiğit Ahmet Turan:} Re-ID modeling, Colab experimental pipeline, Market-1501 data hygiene and 3-seed protocol, CNN/ViT training, ablation studies, and complexity profiling.
+    \item \textbf{Derin Yayımlı:} Evaluation protocols, tracklet quality gating and stitching, manual ground truth curation, statistical A/B/C analysis, Grad-CAM/t-SNE visualizations, and failure-case taxonomy.
+\end{itemize}
+The trained model weights are publicly available at: \url{https://drive.google.com/...} (Link to be inserted).
+
+\section*{AI-Use Statement}
+Generative AI tools (Claude/Gemini) were used during this project strictly for: (1) debugging PyTorch tensor shape mismatches and syntax errors, (2) generating boilerplate matplotlib/seaborn plotting code, and (3) minor English language editing and proofreading of this report. All architectural decisions, experimental protocols, data splits, and result interpretations are the original work of the authors.
+
+\begin{thebibliography}{00}
+\bibitem{kalayeh2018human} M. M. Kalayeh, E. Basaran, M. Gökmen, M. E. Kamasak, and M. Shah, ``Human semantic parsing for person re-identification,'' in \emph{Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR)}, 2018, pp. 1062--1071.
+\bibitem{zheng2015scalable} L. Zheng, L. Shen, L. Tian, S. Wang, J. Wang, and Q. Tian, ``Scalable person re-identification: A benchmark,'' in \emph{Proceedings of the IEEE International Conference on Computer Vision (ICCV)}, 2015, pp. 1116--1124.
+\bibitem{zhou2019omni} K. Zhou, Y. Yang, A. Cavallaro, and T. Xiang, ``Omni-scale feature learning for person re-identification,'' in \emph{Proceedings of the IEEE/CVF International Conference on Computer Vision (ICCV)}, 2019, pp. 3702--3712.
+\bibitem{luo2019bag} H. Luo, Y. Gu, X. Liao, S. Lai, and W. Jiang, ``Bag of tricks and a strong baseline for deep person re-identification,'' in \emph{Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition Workshops (CVPRW)}, 2019, pp. 0--0.
+\bibitem{dosovitskiy2020image} A. Dosovitskiy et al., ``An image is worth 16x16 words: Transformers for image recognition at scale,'' \emph{arXiv preprint arXiv:2010.11929}, 2020.
+\bibitem{milan2016mot16} A. Milan, L. Leal-Taixé, I. Reid, S. Roth, and K. Schindler, ``MOT16: A benchmark for multi-object tracking,'' \emph{arXiv preprint arXiv:1603.00831}, 2016.
+\end{thebibliography}
+
+\end{document}

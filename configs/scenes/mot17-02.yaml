@@ -1,0 +1,10 @@
+# MOT17-02 (sabit kamera, meydan). Kapı: dikey çizgi x = 960 (görüntünün ortası).
+# Seçim: GT izlerinin en çok kestiği aday çizgi (x = W·0,5; 19 geçiş). "in" = sağa geçiş.
+gates:
+  - name: orta
+    p1: [960, 0]
+    p2: [960, 1080]
+    in_point: [1920, 540]
+band_px: 15
+debounce_s: 2.0
+anchor: bottom_center

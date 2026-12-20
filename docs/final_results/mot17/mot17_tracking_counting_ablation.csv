@@ -1,0 +1,6 @@
+config,detector,tracker,HOTA,DetA,AssA,IDF1,MOTA,IDSW,gate_err_no_filter_%,gate_err_sizejump_%,gate_prec,gate_rec,gate_f1
+rfdetr_small_512_bytetrack,rfdetr_small_512,bytetrack,36.66,32.06,42.26,40.86,31.73,244,22.4,17.9,0.633,0.746,0.685
+rfdetr_small_512_ocsort,rfdetr_small_512,ocsort,38.06,31.32,46.43,42.92,33.46,219,0.0,7.5,0.839,0.776,0.806
+rfdetr_small_512_botsort,rfdetr_small_512,botsort,39.24,30.46,50.72,44.93,32.47,127,23.9,23.9,0.902,0.687,0.78
+rfdetr_small_768_botsort,rfdetr_small_768,botsort,40.1,31.98,50.47,45.15,34.09,130,13.4,19.4,0.889,0.716,0.793
+rfdetr_medium_512_botsort,rfdetr_medium_512,botsort,38.88,29.68,51.16,43.58,31.1,112,35.8,35.8,0.977,0.627,0.764

@@ -1,0 +1,4 @@
+model,resolution,params_M,ms_p50,ms_p95,fps_equiv,ap,best_thr,best_prec,best_rec,best_f1
+rfdetr_small_512,512,32.11,19.69,21.52,50.8,0.5644,0.2,0.7661,0.5344,0.6296
+rfdetr_small_768,768,32.6,22.7,23.72,44.1,0.6173,0.2,0.7947,0.5722,0.6654
+rfdetr_medium_512,576,33.69,21.43,23.17,46.7,0.5812,0.2,0.7876,0.539,0.64
