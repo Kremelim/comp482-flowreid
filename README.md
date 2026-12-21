@@ -24,6 +24,15 @@
 
 **FlowReID** pairs a controlled cross-architecture Person Re-Identification (Re-ID) study on **Market-1501** with an end-to-end detection, multi-object tracking, appearance tracklet stitching, and virtual gate-counting pipeline evaluated on **MOT17** static cameras (`MOT17-02`, `MOT17-04`, `MOT17-09`; 2,175 frames; 67 ground-truth gate crossings).
 
+```mermaid
+flowchart LR
+    In["RTSP / Video (PyAV PTS + Ring Buffer)"] --> Guard["ORB+RANSAC Camera-Shift Guard (0.09 px MAE)"]
+    Guard --> Det["RF-DETR Small@768 (0.617 AP, 44.1 FPS L4)"]
+    Det --> Trk["BoT-SORT Multi-Object Tracker"]
+    Trk --> ReID["OSNet-x1.0 Tracklet Stitcher (-8.5% IDSW)"]
+    ReID --> Gate["Virtual Gate Counter (0.813 F1) + NiceGUI Dashboard"]
+```
+
 All Market-1501 backbones share an identical `256×128` crop resolution, `P×K` sampling (`P=16, K=4`), unified **BNNeck** head, joint **Label-Smoothed Cross-Entropy (`ε=0.1`) + Batch-Hard Triplet Loss (`m=0.3`)**, 40-epoch AdamW cosine budget, `torch.bfloat16` mixed precision on an **NVIDIA L4 (22.0 GB)** GPU, and strict **identity-disjoint splits**:
 - **600 Train IDs** (`10,207` RAM-cached images)
 - **151 Validation IDs** (`647` cross-camera queries / `2,073` gallery images — used exclusively for checkpoint & hyperparameter selection)
